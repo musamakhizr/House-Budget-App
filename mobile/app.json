@@ -2,11 +2,11 @@
   "expo": {
     "name": "House Budget",
     "slug": "house-budget",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#ffefb8",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#ffe38a",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.portfolioapps.housebudget"
@@ -23,7 +23,21 @@
     },
     "plugins": [
       "expo-font",
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 220,
+          "backgroundColor": "#ffe38a"
+        }
+      ]
+    ],
+    "scheme": "housebudget",
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

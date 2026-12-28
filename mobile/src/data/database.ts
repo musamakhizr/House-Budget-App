@@ -1,11 +1,14 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { migrate } from '../kit/data/database';
+import { addExamples } from './examples';
+
 export const DATABASE_NAME = 'house-budget.db';
 
 /**
  * Each entry moves the database one version up. Never edit an entry that has shipped: add a new one.
  */
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `CREATE TABLE people (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      name TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -66,15 +69,24 @@ const MIGRATIONS = [
      ('other', 'Tap repair', 1800, 3, date('now', 'localtime', 'start of month'), NULL);
    INSERT INTO expense_shares (expense_id, person_id, weight)
      SELECT expenses.id, people.id, people.weight FROM expenses CROSS JOIN people;`,
+
+  `-- Who has moved out stays for the old costs, and shares nothing new.
+   ALTER TABLE people ADD COLUMN moved_out INTEGER NOT NULL DEFAULT 0 CHECK (moved_out IN (0, 1));
+
+   -- examples: 1 while a new installation holds invented examples. Only these may "Start" on the welcome pages delete.
+   CREATE TABLE welcome (id INTEGER PRIMARY KEY CHECK (id = 1), examples INTEGER NOT NULL CHECK (examples IN (0, 1)));
+   INSERT INTO welcome VALUES (1, 0);`,
 ];
 
+/** Everything the person has written, parents before children. */
+export const TABLES = ['people', 'fixed_bills', 'expenses', 'expense_shares', 'settlements', 'budgets'];
+
 export async function prepareDatabase(db: SQLiteDatabase): Promise<void> {
-  await db.execAsync('PRAGMA foreign_keys = ON');
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  for (let version = row?.user_version ?? 0; version < MIGRATIONS.length; version++) {
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(MIGRATIONS[version]!);
-      await db.execAsync(`PRAGMA user_version = ${version + 1}`);
-    });
+  const before = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
+  await migrate(db, MIGRATIONS);
+  // Only a new installation gets examples. Whoever used version 1 keeps exactly what they had.
+  if (before === 0) {
+    await addExamples(db, new Date());
+    await db.execAsync('UPDATE welcome SET examples = 1');
   }
 }
