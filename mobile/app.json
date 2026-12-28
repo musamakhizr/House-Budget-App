@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "House Budget",
+    "slug": "house-budget",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffefb8",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.portfolioapps.housebudget"
+    },
+    "android": {
+      "package": "com.portfolioapps.housebudget",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffefb8",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sqlite"
+    ]
+  }
+}
